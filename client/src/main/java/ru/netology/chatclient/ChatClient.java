@@ -135,10 +135,6 @@ public class ChatClient {
             msg = Protocol.parseMessage(str);
         } catch (ChatMessageFormatException e) {
             String err = e.getMessage();
-            ChatMessage errMsg = new ChatMessage(name, err);
-            String strMsg = errMsg.formatForBroadcast();
-            out.println(strMsg);
-            out.flush();
             log.error("Получено некорректное сообщение {}", str);
             return null;
         }
