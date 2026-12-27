@@ -13,6 +13,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class ChatServer implements Broadcaster {
     private static final Logger log = LoggerFactory.getLogger(ChatServer.class);
@@ -26,7 +28,8 @@ public class ChatServer implements Broadcaster {
 
     public void start() {
         log.info("Сервер запущен на порту {}", port);
-        try (ServerSocket serverSocket = new ServerSocket(port)) {
+        try (ServerSocket serverSocket = new ServerSocket(port);
+             ExecutorService executorService = Executors.newVirtualThreadPerTaskExecutor()) {
             while (true) {
                 Socket socket = null;
                 try {
@@ -37,7 +40,7 @@ public class ChatServer implements Broadcaster {
                 if (socket == null) {
                     log.error("Неизвестная ошибка при подключении клиента к серверу");
                 } else {
-                    new Thread(new ClientHandler(socket, this)).start();
+                    executorService.submit(new ClientHandler(socket, this));
                     log.info("Подключается новый клиент : {}", socket.getRemoteSocketAddress());
                 }
             }
